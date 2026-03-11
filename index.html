@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CodeQuest — Aprenda Engenharia de Software Jogando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;image-rendering:pixelated}
+:root{
+  --bg:#04040c;
+  --panel:#0b0b18;
+  --panel2:#0f0f20;
+  --border:#1c1c34;
+  --border2:#262644;
+  --A:#5effc8;       
+  --A2:#ff7043;      
+  --A3:#9b59ff;      
+  --A4:#ffd166;     
+  --red:#ff4757;
+  --green:#2ecc71;
+  --t:#d8daf0;
+  --tdim:#50507a;
+  --tmid:#8888b8;
+  --gA:0 0 18px rgba(94,255,200,.35);
+  --gA2:0 0 18px rgba(255,112,67,.35);
+  --gA3:0 0 18px rgba(155,89,255,.35);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:'Syne',sans-serif}
+button{font-family:inherit}
+
+/* custom cursor — desktop only */
+@media (pointer:fine){
+  body{cursor:none}
+  #CUR{position:fixed;width:18px;height:18px;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s}
+  #CUR::before{content:'';position:absolute;inset:0;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);background:var(--A);width:8px;height:8px;top:50%;left:50%;transform:translate(-50%,-50%)}
+  #CUR::after{content:'';position:absolute;inset:-4px;border:1.5px solid rgba(94,255,200,.4);border-radius:50%;animation:cp 2s infinite}
+  @keyframes cp{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.5);opacity:.15}}
+}
+
+/* ══════════════════════════════════════════
+   INTRO SCREEN
+══════════════════════════════════════════ */
+#INTRO{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--bg);overflow:hidden;
+  padding:16px;
+}
+#INTRO.out{animation:fadeOut .7s ease forwards}
+@keyframes fadeOut{to{opacity:0;pointer-events:none}}
+
+/* stars */
+#STARS{position:absolute;inset:0;pointer-events:none}
+
+/* grid lines bg */
+#INTRO::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(94,255,200,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(94,255,200,.04) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);
+  pointer-events:none;
+}
+
+/* scanlines */
+#INTRO::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.1) 3px,rgba(0,0,0,.1) 4px);
+  pointer-events:none;z-index:1;
+}
+
+/* LOGO */
+#ILOGO{
+  position:relative;z-index:5;text-align:center;
+  animation:logoIn 1s cubic-bezier(.34,1.56,.64,1) .2s both;
+  margin-bottom:clamp(20px,4vh,36px);
+}
+@keyframes logoIn{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.logo-eyebrow{
+  font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.5vw,10px);
+  color:var(--A2);letter-spacing:clamp(3px,1vw,6px);
+  display:block;margin-bottom:12px;
+  text-shadow:var(--gA2);
+}
+.logo-main{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(26px,7vw,72px);
+  background:linear-gradient(135deg,var(--A) 0%,#a0ffdf 50%,var(--A3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;letter-spacing:2px;line-height:1.2;
+  filter:drop-shadow(0 0 30px rgba(94,255,200,.5));
+}
+.logo-sub{
+  font-family:'Syne',sans-serif;font-weight:400;
+  font-size:clamp(11px,2vw,16px);color:var(--tmid);
+  letter-spacing:clamp(2px,0.5vw,4px);margin-top:10px;
+  display:block;text-transform:uppercase;
+}
+
+/* SLIDES */
+#ISLIDES{
+  position:relative;z-index:5;
+  width:min(680px,100%);
+}
+.islide{display:none;animation:slideIn .35s ease}
+.islide.on{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.scard{
+  background:rgba(11,11,24,.95);
+  border:1px solid var(--border2);
+  border-top:3px solid var(--A);
+  padding:clamp(16px,4vw,28px) clamp(18px,4vw,32px);
+  position:relative;
+}
+.scard::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--A),transparent)}
+.scard-icon{font-size:clamp(28px,5vw,44px);text-align:center;display:block;margin-bottom:12px}
+.scard-title{
+  font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.5vw,11px);
+  color:var(--A);text-align:center;margin-bottom:14px;line-height:1.9;
+}
+.scard-body{
+  font-size:clamp(13px,2vw,16px);color:var(--t);line-height:1.7;text-align:center;margin-bottom:16px;
+}
+.scard-body strong{color:var(--A2)}
+.scard-body em{color:var(--A);font-style:normal}
+
+.scard-body strong {
+  color: var(--A2);
+  font-family: 'Press Start 2P', monospace; 
+  font-size: 11px;
+}
+
+/* topic grid */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+@media(max-width:480px){.tgrid{grid-template-columns:1fr}}
+.titem{
+  background:rgba(94,255,200,.04);border:1px solid var(--border2);
+  padding:9px 12px;display:flex;align-items:center;gap:8px;
+  font-size:clamp(11px,1.8vw,13px);color:var(--tmid);transition:all .2s;
+}
+.titem:hover{border-color:var(--A);color:var(--t)}
+.titem .ti{font-size:18px;flex-shrink:0}
+.tbadge{font-family:'Press Start 2P',monospace;font-size:5px;margin-left:auto;white-space:nowrap}
+
+/* controls grid */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+@media(max-width:480px){.cgrid{grid-template-columns:1fr 1fr}}
+.citem{background:rgba(255,255,255,.03);border:1px solid var(--border);padding:10px;text-align:center}
+.ckey{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--A);display:inline-block;background:rgba(94,255,200,.08);border:1px solid rgba(94,255,200,.2);padding:3px 8px;margin-bottom:6px}
+.cdesc{font-size:12px;color:var(--tdim);display:block}
+
+.snote{
+  font-family:'Press Start 2P',monospace;font-size:clamp(5px,1.2vw,7px);
+  color:var(--tdim);text-align:center;line-height:2.2;
+  border-top:1px solid var(--border);padding-top:14px;
+}
+
+/* nav */
+#IDOTS{display:flex;gap:8px;justify-content:center;margin-top:16px;position:relative;z-index:5}
+.idot{width:8px;height:8px;background:var(--border2);border:none;cursor:pointer;
+  transition:all .3s;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%)}
+.idot.on{background:var(--A);transform:scale(1.4)}
+
+#INAV{display:flex;gap:12px;justify-content:center;margin-top:16px;position:relative;z-index:5;flex-wrap:wrap}
+.ibtn{
+  font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.2vw,8px);
+  padding:clamp(9px,2vw,12px) clamp(16px,3vw,24px);border:none;cursor:pointer;
+  transition:all .2s;letter-spacing:1px;position:relative;overflow:hidden;
+}
+.ibtn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);transform:translateX(-100%);transition:transform .3s}
+.ibtn:hover::after{transform:translateX(0)}
+.ibtn-sec{background:transparent;border:2px solid var(--border2);color:var(--tmid)}
+.ibtn-sec:hover{border-color:var(--tmid);color:var(--t)}
+.ibtn-pri{background:var(--A);color:#000}
+.ibtn-pri:hover{background:#fff;box-shadow:var(--gA)}
+.ibtn-start{
+  background:linear-gradient(135deg,var(--A3),var(--A));color:#000;font-weight:700;
+  font-size:clamp(7px,1.4vw,10px);padding:clamp(12px,2vw,16px) clamp(24px,5vw,44px);
+  box-shadow:var(--gA3);animation:startPulse 2s infinite;
+}
+@keyframes startPulse{0%,100%{box-shadow:var(--gA3)}50%{box-shadow:0 0 40px rgba(155,89,255,.8),0 0 70px rgba(94,255,200,.2)}}
+.ibtn-start:hover{transform:scale(1.04);animation:none;box-shadow:0 0 50px rgba(155,89,255,.9)}
+
+/* ══════════════════════════════════════════
+   GAME ROOT
+══════════════════════════════════════════ */
+#GAME{display:none;flex-direction:column;width:100%;height:100%;overflow:hidden}
+#GAME.on{display:flex}
+
+/* HUD */
+#HUD{
+  display:flex;align-items:center;gap:clamp(8px,1.5vw,16px);
+  padding:0 clamp(10px,2vw,20px);height:clamp(44px,6vh,52px);
+  background:var(--panel);border-bottom:1px solid var(--border2);
+  flex-shrink:0;position:relative;z-index:100;overflow:hidden;
+}
+#HUD::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(94,255,200,.3),transparent)}
+.hlogo{font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.5vw,10px);color:var(--A);text-shadow:var(--gA);white-space:nowrap}
+.hsep{width:1px;height:26px;background:var(--border2);flex-shrink:0}
+.hstat{display:flex;align-items:center;gap:6px}
+.hlabel{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--tdim);white-space:nowrap}
+.hbar{width:clamp(55px,8vw,90px);height:9px;background:rgba(255,255,255,.05);border:1px solid var(--border2);overflow:hidden;flex-shrink:0}
+.hbfill{height:100%;transition:width .4s ease;position:relative}
+.hbfill::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.22)}
+.bhp .hbfill{background:linear-gradient(90deg,#8b0000,var(--red))}
+.bxp .hbfill{background:linear-gradient(90deg,#b8860b,var(--A4))}
+.hval{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--A4);white-space:nowrap}
+#HLVL{
+  background:linear-gradient(135deg,var(--A3),#5b21b6);
+  font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.2vw,8px);
+  color:#fff;padding:4px 10px;border:1px solid rgba(155,89,255,.4);white-space:nowrap;flex-shrink:0;
+}
+#HZONE{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,7px);color:var(--A2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsp{flex:1;min-width:0}
+.hbtn{
+  background:transparent;border:1px solid var(--border2);color:var(--tdim);
+  font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);
+  padding:5px clamp(7px,1.5vw,12px);cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+.hbtn:hover{border-color:var(--A);color:var(--A)}
+
+/* BODY */
+#GBODY{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* CANVAS AREA */
+#CWRAP{flex:1;position:relative;overflow:hidden;background:#020208;min-width:0}
+#CWRAP::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px);
+  pointer-events:none;z-index:2;
+}
+#CWRAP::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);
+  pointer-events:none;z-index:3;
+}
+#GC{display:block;width:100%;height:100%}
+
+/* TOP PROGRESS BAR */
+#PROGBAR{position:absolute;top:0;left:0;height:2px;background:var(--A);z-index:10;transition:width .6s ease;box-shadow:var(--gA)}
+
+/* SIDE PANEL — collapses on small screens */
+#PANEL{
+  width:clamp(220px,28vw,300px);flex-shrink:0;
+  background:var(--panel);border-left:1px solid var(--border2);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:width .3s ease;
+}
+#PANEL.collapsed{width:0}
+@media(max-width:700px){
+  #PANEL{
+    position:absolute;right:0;top:0;bottom:0;z-index:90;
+    width:clamp(240px,80vw,300px);
+    transform:translateX(100%);transition:transform .3s ease;
+    border-left:2px solid var(--border2);
+  }
+  #PANEL.mopen{transform:translateX(0)}
+}
+
+#PTABS{display:flex;border-bottom:1px solid var(--border2)}
+.ptab{
+  flex:1;padding:8px 4px;background:transparent;border:none;
+  color:var(--tdim);font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);
+  cursor:pointer;transition:all .2s;border-bottom:2px solid transparent;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.ptab:hover{color:var(--t);background:rgba(255,255,255,.02)}
+.ptab.on{color:var(--A);border-bottom-color:var(--A)}
+.ptab-i{font-size:clamp(12px,2vw,16px)}
+
+#PBODY{flex:1;overflow-y:auto;padding:12px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+#PBODY::-webkit-scrollbar{width:3px}
+#PBODY::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* Panel items */
+.phead{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--tdim);letter-spacing:2px;padding:3px 0 8px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.ccard{background:rgba(94,255,200,.03);border:1px solid var(--border);border-left:3px solid var(--border2);padding:9px 11px;margin-bottom:7px;transition:all .2s}
+.ccard.on{border-left-color:var(--A)}
+.ccard.locked{opacity:.4;filter:blur(1.5px)}
+.ch{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.ci{font-size:14px;flex-shrink:0}
+.ct{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--A);line-height:1.7}
+.cb{font-family:'VT323',monospace;font-size:clamp(13px,2vw,15px);color:var(--t);line-height:1.45}
+.ctag{display:inline-block;font-family:'Press Start 2P',monospace;font-size:4px;padding:2px 5px;margin-top:5px}
+.tg-es{background:#1a2a1a;color:#4ade80}
+.tg-ag{background:#1a1a3a;color:#818cf8}
+.tg-pr{background:#2a1a1a;color:#fb7185}
+.tg-do{background:#1a2a3a;color:#38bdf8}
+
+.qcard{border:1px solid var(--border);padding:9px 11px;margin-bottom:7px;position:relative}
+.qcard::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--A2)}
+.qcard.done::before{background:var(--green)}
+.qt{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--A2);margin-bottom:4px;line-height:1.7}
+.qcard.done .qt{color:var(--green)}
+.qd{font-family:'VT323',monospace;font-size:clamp(13px,2vw,15px);color:var(--tdim);margin-bottom:4px}
+.qr{font-family:'Press Start 2P',monospace;font-size:4px;color:var(--A4)}
+.qok{position:absolute;top:7px;right:9px;font-size:14px}
+
+.snode{display:flex;align-items:center;gap:10px;border:1px solid var(--border);padding:9px 11px;margin-bottom:7px;cursor:pointer;transition:all .2s}
+.snode:hover{border-color:var(--A3);background:rgba(155,89,255,.05)}
+.snode.on{border-color:var(--A);background:rgba(94,255,200,.04)}
+.sico{width:32px;height:32px;flex-shrink:0;background:rgba(255,255,255,.04);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px}
+.snm{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--t);margin-bottom:3px;line-height:1.7}
+.sde{font-family:'VT323',monospace;font-size:13px;color:var(--tdim)}
+.sco{font-family:'Press Start 2P',monospace;font-size:4px;color:var(--A4);margin-top:2px}
+.spd{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--A4);text-align:center;padding:9px;background:rgba(255,209,102,.05);border:1px solid rgba(255,209,102,.15);margin-bottom:12px}
+
+/* ══════════════════════════════════════════
+   OVERLAYS
+══════════════════════════════════════════ */
+
+/* dialog */
+#DLGWRAP{
+  position:absolute;inset:0;display:none;
+  align-items:flex-end;justify-content:center;
+  padding:12px 16px 16px;z-index:50;
+  background:linear-gradient(to top,rgba(0,0,0,.55) 0%,transparent 55%);
+}
+#DLGWRAP.on{display:flex}
+#DLGBOX{
+  background:rgba(6,6,18,.97);border:2px solid var(--A);
+  width:100%;max-width:720px;padding:clamp(14px,3vw,22px) clamp(16px,3vw,26px);
+  box-shadow:0 0 60px rgba(94,255,200,.12),inset 0 0 40px rgba(0,0,0,.4);
+  position:relative;backdrop-filter:blur(12px);
+}
+#DLGBOX::before{content:'';position:absolute;top:-1px;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--A),transparent)}
+#DLGSPEAKER{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border2)}
+#DLGAV{font-size:clamp(20px,4vw,28px);line-height:1;flex-shrink:0}
+#DLGNAME{font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.4vw,9px);color:var(--A2)}
+#DLGROLE{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--tdim);margin-top:3px}
+#DLGTXT{font-family:'VT323',monospace;font-size:clamp(17px,3vw,22px);color:var(--t);line-height:1.55;min-height:60px;margin-bottom:12px;white-space:pre-wrap}
+#DLGCHOICES{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.cho{background:rgba(94,255,200,.04);border:1px solid var(--border2);color:var(--t);font-family:'VT323',monospace;font-size:clamp(15px,2.5vw,19px);padding:8px 13px;text-align:left;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px}
+.cho::before{content:'▶';font-size:10px;color:var(--A);opacity:0;transition:opacity .2s;flex-shrink:0}
+.cho:hover{border-color:var(--A);background:rgba(94,255,200,.1);color:var(--A)}
+.cho:hover::before{opacity:1}
+#DLGCONT{background:transparent;border:1px solid var(--A);color:var(--A);font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.2vw,7px);padding:7px 16px;cursor:pointer;transition:all .2s;animation:blinkBtn 1.4s infinite}
+@keyframes blinkBtn{0%,100%{border-color:var(--A);color:var(--A)}50%{border-color:rgba(94,255,200,.25);color:rgba(94,255,200,.3)}}
+#DLGCONT:hover{background:var(--A);color:#000;animation:none}
+
+/* quiz */
+#QZWRAP{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,2,8,.87);backdrop-filter:blur(6px);z-index:60;padding:16px}
+#QZWRAP.on{display:flex}
+#QZBOX{background:var(--panel2);border:2px solid var(--A3);width:100%;max-width:560px;padding:clamp(18px,4vw,28px);box-shadow:var(--gA3);position:relative}
+#QZBOX::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--A3),var(--A),var(--A3))}
+#QZTOP{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1.2vw,7px);color:var(--A3);letter-spacing:2px;margin-bottom:4px}
+#QZPROG{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--tdim);margin-bottom:12px}
+#QZQ{font-family:'VT323',monospace;font-size:clamp(18px,3vw,22px);color:var(--t);line-height:1.5;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#QZOPTS{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+@media(max-width:480px){#QZOPTS{grid-template-columns:1fr}}
+.qo{background:rgba(155,89,255,.05);border:2px solid var(--border2);color:var(--t);font-family:'VT323',monospace;font-size:clamp(14px,2.5vw,17px);padding:11px 13px;cursor:pointer;transition:all .2s;text-align:left;line-height:1.35}
+.qo:hover{border-color:var(--A3);background:rgba(155,89,255,.15)}
+.qo.ok{border-color:var(--green)!important;background:rgba(46,204,113,.12);color:var(--green)}
+.qo.bad{border-color:var(--red)!important;background:rgba(255,71,87,.12);color:var(--red)}
+#QZFB{font-family:'VT323',monospace;font-size:clamp(15px,2.5vw,18px);min-height:42px;line-height:1.4;border-left:3px solid var(--border2);padding-left:11px}
+#QZNEXT{display:none;margin-top:12px;background:var(--A3);border:none;color:#fff;font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.2vw,7px);padding:9px 20px;cursor:pointer;transition:all .2s}
+#QZNEXT:hover{background:#9d4edd;transform:translateY(-1px)}
+
+/* map overlay */
+#MAPWRAP{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,2,8,.9);backdrop-filter:blur(8px);z-index:70;flex-direction:column;gap:clamp(14px,3vh,24px);padding:20px}
+#MAPWRAP.on{display:flex}
+#MAPTITLE{font-family:'Press Start 2P',monospace;font-size:clamp(10px,2.5vw,14px);color:var(--A);text-shadow:var(--gA);text-align:center}
+#MAPZONES{display:flex;align-items:center;gap:clamp(6px,1.5vw,12px);flex-wrap:wrap;justify-content:center}
+.mzone{background:var(--panel2);border:2px solid var(--border2);padding:clamp(12px,2.5vw,20px) clamp(10px,2vw,18px);text-align:center;cursor:pointer;transition:all .25s;min-width:clamp(100px,16vw,130px);position:relative}
+.mzone::after{content:'';position:absolute;inset:-1px;border:1px solid transparent;transition:border-color .3s}
+.mzone:hover{transform:translateY(-3px);border-color:var(--A)}
+.mzone.here{border-color:var(--A2);box-shadow:var(--gA2)}
+.mzone.locked{opacity:.35;cursor:not-allowed;filter:grayscale(.8)}
+.mzone.locked:hover{transform:none;border-color:var(--border2)}
+.mzi{font-size:clamp(22px,4vw,34px);margin-bottom:8px;display:block}
+.mzn{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1vw,6px);color:var(--t);line-height:1.7;margin-bottom:3px}
+.mzs{font-family:'Press Start 2P',monospace;font-size:4px;line-height:1.7}
+.mzs.ok{color:var(--green)}.mzs.here{color:var(--A2)}.mzs.soon{color:var(--A4)}
+.marrow{font-size:clamp(14px,2.5vw,20px);color:var(--border2);flex-shrink:0}
+#MAPCLOSE{background:transparent;border:1px solid var(--border2);color:var(--tdim);font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.2vw,7px);padding:8px 20px;cursor:pointer;transition:all .2s}
+#MAPCLOSE:hover{border-color:var(--A);color:var(--A)}
+
+/* level up */
+#LVLWRAP{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:90}
+#LVLWRAP.on{display:flex;animation:lvlbg .4s ease forwards}
+@keyframes lvlbg{from{background:transparent}to{background:radial-gradient(ellipse at center,rgba(155,89,255,.4) 0%,rgba(0,0,0,.72) 70%)}}
+#LVLCARD{text-align:center;animation:lvlpop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes lvlpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.lvll{font-family:'Press Start 2P',monospace;font-size:clamp(14px,3.5vw,28px);color:var(--A4);text-shadow:0 0 30px var(--A4);display:block;margin-bottom:8px;animation:lvlFloat 1.5s ease-in-out infinite}
+@keyframes lvlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.lvln{font-family:'Press Start 2P',monospace;font-size:clamp(44px,10vw,88px);color:#fff;text-shadow:0 0 40px var(--A3),0 0 80px var(--A);display:block;margin-bottom:16px}
+.lvlp{font-family:'VT323',monospace;font-size:clamp(16px,3vw,20px);color:var(--tmid);margin-bottom:24px;background:rgba(0,0,0,.5);padding:10px 22px;border:1px solid var(--border2)}
+.lvlbtn{background:var(--A4);border:none;color:#000;font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.5vw,9px);padding:12px 30px;cursor:pointer;transition:all .2s}
+.lvlbtn:hover{background:#fff;transform:scale(1.04)}
+
+/* help */
+#HELPWRAP{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,2,8,.88);backdrop-filter:blur(8px);z-index:80;padding:16px}
+#HELPWRAP.on{display:flex}
+#HELPBOX{background:var(--panel2);border:2px solid var(--A2);width:100%;max-width:520px;padding:clamp(18px,4vw,28px);box-shadow:var(--gA2)}
+.helptitle{font-family:'Press Start 2P',monospace;font-size:clamp(8px,2vw,11px);color:var(--A2);margin-bottom:18px;text-align:center;text-shadow:var(--gA2)}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+@media(max-width:480px){.hgrid{grid-template-columns:1fr}}
+.hitem{background:rgba(255,255,255,.03);border:1px solid var(--border);padding:10px;display:flex;align-items:center;gap:10px}
+.hkey{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1.2vw,7px);background:rgba(94,255,200,.08);border:1px solid rgba(94,255,200,.2);color:var(--A);padding:4px 8px;white-space:nowrap;flex-shrink:0}
+.hdesc{font-family:'VT323',monospace;font-size:clamp(14px,2.5vw,17px);color:var(--tmid)}
+#HELPCLOSE{display:block;width:100%;background:var(--A2);border:none;color:#fff;font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.4vw,8px);padding:11px;cursor:pointer;transition:all .2s}
+#HELPCLOSE:hover{background:#fff;color:#000}
+
+/* mobile panel toggle button */
+#PANELTOGGLE{
+  display:none;position:absolute;bottom:14px;right:14px;z-index:45;
+  background:var(--panel);border:2px solid var(--A);color:var(--A);
+  font-family:'Press Start 2P',monospace;font-size:8px;
+  width:44px;height:44px;cursor:pointer;
+  box-shadow:var(--gA);
+}
+@media(max-width:700px){#PANELTOGGLE{display:flex;align-items:center;justify-content:center}}
+
+/* notifications */
+#NOTIFS{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
+.notif{font-family:'Press Start 2P',monospace;font-size:clamp(5px,1.2vw,7px);padding:8px clamp(12px,3vw,18px);background:var(--panel);border:2px solid var(--A);color:var(--A);text-shadow:var(--gA);box-shadow:var(--gA);white-space:nowrap;animation:nin .3s ease,nout .4s 2.6s ease forwards}
+.notif.xp{border-color:var(--A4);color:var(--A4);text-shadow:0 0 10px var(--A4);box-shadow:0 0 20px rgba(255,209,102,.3)}
+.notif.quest{border-color:var(--A2);color:var(--A2);text-shadow:var(--gA2);box-shadow:var(--gA2)}
+.notif.unlock{border-color:var(--A3);color:#c4b5fd;text-shadow:var(--gA3);box-shadow:var(--gA3)}
+@keyframes nin{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes nout{from{opacity:1}to{opacity:0;transform:translateY(-8px)}}
+
+/* minimap */
+#MMAP{position:absolute;bottom:14px;right:14px;width:88px;height:66px;background:rgba(4,4,12,.92);border:1px solid var(--border2);z-index:40}
+#MMAPLABEL{position:absolute;top:-16px;right:0;font-family:'Press Start 2P',monospace;font-size:4px;color:var(--tdim);letter-spacing:1px}
+#MMC{display:block}
+@media(max-width:700px){#MMAP{display:none}}
+
+/* controls hint */
+#CHINT{position:absolute;bottom:14px;left:14px;font-family:'Press Start 2P',monospace;font-size:clamp(4px,0.8vw,5px);color:var(--tdim);line-height:2.4;z-index:40;background:rgba(4,4,12,.85);padding:6px 10px;border:1px solid var(--border)}
+#CHINT span{color:var(--A)}
+@media(max-width:700px){#CHINT{display:none}}
+
+/* zone flash */
+#ZFLASH{position:absolute;inset:0;z-index:45;background:var(--A);opacity:0;pointer-events:none;transition:opacity .15s}
+#ZFLASH.flash{opacity:.35}
+</style>
+</head>
+<body>
+
+<div id="CUR"></div>
+
+<!-- ══════════════════════════════════════════
+     INTRO
+══════════════════════════════════════════ -->
+<div id="INTRO">
+  <canvas id="STARS"></canvas>
+
+  <div id="ILOGO">
+    <span class="logo-eyebrow">◈ PLATAFORMA EDUCACIONAL GRATUITA ◈</span>
+    <span class="logo-main">CodeQuest</span>
+    <span class="logo-sub">Aprenda Engenharia de Software Jogando</span>
+  </div>
+
+  <div id="ISLIDES">
+
+    <div class="islide on" id="S0">
+      <div class="scard">
+        <span class="scard-icon">🎮</span>
+        <div class="scard-title">O QUE É O CODEQUEST?</div>
+        <div class="scard-body">
+          Uma <em>plataforma de aprendizado gamificada</em> onde você explora mundos 2D, conversa com professores NPC, responde quizzes e desbloqueia conhecimento de forma <strong>dinâmica e progressiva</strong>.<br><br>
+          Chega de slides chatos. Aqui você <em>joga e aprende ao mesmo tempo</em> — do jeito que funciona de verdade.
+        </div>
+        <div class="snote">
+          🧪 PROJETO EM EVOLUÇÃO · NOVOS MUNDOS CHEGANDO SEMPRE<br>
+          Compartilhe no LinkedIn e ajude outros devs a aprender! 🙌
+        </div>
+      </div>
+    </div>
+
+    <div class="islide" id="S1">
+      <div class="scard">
+        <span class="scard-icon">🗺️</span>
+        <div class="scard-title">JORNADA DE APRENDIZADO</div>
+        <div class="scard-body">A progressão foi pensada do <em>zero ao avançado</em>:</div>
+        <div class="tgrid">
+          <div class="titem"><span class="ti">🏕️</span><span>Fundamentos de ES</span><span class="tbadge" style="color:var(--green)">✓ ATIVO</span></div>
+          <div class="titem"><span class="ti">📐</span><span>Processos & Ciclo de Vida</span><span class="tbadge" style="color:var(--green)">✓ ATIVO</span></div>
+          <div class="titem"><span class="ti">⚡</span><span>Métodos Ágeis & Scrum</span><span class="tbadge" style="color:var(--green)">✓ ATIVO</span></div>
+          <div class="titem"><span class="ti">🏗️</span><span>Arquitetura de Software</span><span class="tbadge" style="color:var(--A4)">EM BREVE</span></div>
+          <div class="titem"><span class="ti">🗄️</span><span>Modelagem de Dados</span><span class="tbadge" style="color:var(--A4)">EM BREVE</span></div>
+          <div class="titem"><span class="ti">🚀</span><span>DevOps & Cloud</span><span class="tbadge" style="color:var(--A4)">EM BREVE</span></div>
+        </div>
+        <div class="snote">Cada zona desbloqueia a próxima · Aprenda no seu ritmo</div>
+      </div>
+    </div>
+
+    <div class="islide" id="S2">
+      <div class="scard">
+        <span class="scard-icon">🕹️</span>
+        <div class="scard-title">COMO JOGAR</div>
+        <div class="cgrid">
+          <div class="citem"><span class="ckey">W A S D</span><span class="cdesc">Mover personagem</span></div>
+          <div class="citem"><span class="ckey">E</span><span class="cdesc">Interagir com NPC</span></div>
+          <div class="citem"><span class="ckey">M</span><span class="cdesc">Abrir mapa</span></div>
+          <div class="citem"><span class="ckey">ENTER</span><span class="cdesc">Avançar diálogo</span></div>
+          <div class="citem"><span class="ckey">H</span><span class="cdesc">Ajuda</span></div>
+          <div class="citem"><span class="ckey">ESC</span><span class="cdesc">Fechar janelas</span></div>
+        </div>
+        <div class="scard-body" style="font-size:clamp(12px,2vw,15px)">
+          🧙 <strong>Fale com NPCs</strong> para aprender conceitos<br>
+          🧩 <strong>Responda quizzes</strong> para ganhar XP<br>
+          🗺️ <strong>Explore zonas</strong> desbloqueadas ao evoluir<br>
+          📚 <strong>Colecione</strong> todo o conhecimento no painel
+        </div>
+      </div>
+    </div>
+
+    <div class="islide" id="S3">
+      <div class="scard">
+        <span class="scard-icon">🚀</span>
+        <div class="scard-title">PRONTO PARA COMEÇAR?</div>
+        <div class="scard-body">
+          Você começa no <em>Acampamento Base</em> aprendendo os <strong>fundamentos de Engenharia de Software</strong> — o que é, seus pilares, ciclo de vida, modelos de processo e qualidade.<br><br>
+          Após dominar a base, a <em>Torre Ágil</em> se abre com <strong>Scrum, Kanban, XP e DevOps</strong>.<br><br>
+          Novos mundos chegando: <strong>Arquitetura, Modelagem de Dados, Cloud</strong> e muito mais.
+        </div>
+        <div class="snote">
+          Feito com ❤️ para a comunidade dev brasileira · 100% gratuito<br>
+          Se curtiu, compartilhe! Cada compartilhamento ajuda um dev 🙌
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="IDOTS">
+    <button class="idot on" onclick="goSlide(0)"></button>
+    <button class="idot" onclick="goSlide(1)"></button>
+    <button class="idot" onclick="goSlide(2)"></button>
+    <button class="idot" onclick="goSlide(3)"></button>
+  </div>
+
+  <div id="INAV">
+    <button class="ibtn ibtn-sec" id="IPREV" onclick="prevSlide()" style="display:none">◀ ANTERIOR</button>
+    <button class="ibtn ibtn-pri" id="INEXT" onclick="nextSlide()">PRÓXIMO ▶</button>
+    <button class="ibtn ibtn-start" id="ISTART" onclick="startGame()" style="display:none">⚡ INICIAR JORNADA</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GAME
+══════════════════════════════════════════ -->
+<div id="GAME">
+
+  <div id="HUD">
+    <div class="hlogo">⌨ CodeQuest</div>
+    <div class="hsep"></div>
+    <div class="hstat">
+      <span class="hlabel">HP</span>
+      <div class="hbar bhp"><div class="hbfill" id="HPFILL" style="width:100%"></div></div>
+    </div>
+    <div class="hstat">
+      <span class="hlabel">XP</span>
+      <div class="hbar bxp"><div class="hbfill" id="XPFILL" style="width:0%"></div></div>
+      <span class="hval" id="XPVAL">0/100</span>
+    </div>
+    <div id="HLVL">LVL <span id="LVLNUM">1</span></div>
+    <div class="hsep"></div>
+    <div id="HZONE">📍 ...</div>
+    <div class="hsp"></div>
+    <button class="hbtn" onclick="openHelp()">❓ [H]</button>
+    <button class="hbtn" onclick="toggleMap()">🗺 [M]</button>
+  </div>
+
+  <div id="GBODY">
+    <div id="CWRAP">
+      <canvas id="GC"></canvas>
+      <div id="PROGBAR" style="width:0%"></div>
+      <div id="ZFLASH"></div>
+
+      <!-- Dialog -->
+      <div id="DLGWRAP">
+        <div id="DLGBOX">
+          <div id="DLGSPEAKER">
+            <div id="DLGAV"></div>
+            <div><div id="DLGNAME"></div><div id="DLGROLE"></div></div>
+          </div>
+          <div id="DLGTXT"></div>
+          <div id="DLGCHOICES"></div>
+          <button id="DLGCONT" onclick="advDlg()">CONTINUAR ▶ [ENTER]</button>
+        </div>
+      </div>
+
+      <!-- Quiz -->
+      <div id="QZWRAP">
+        <div id="QZBOX">
+          <div id="QZTOP"></div>
+          <div id="QZPROG"></div>
+          <div id="QZQ"></div>
+          <div id="QZOPTS"></div>
+          <div id="QZFB"></div>
+          <button id="QZNEXT" onclick="advQuiz()">PRÓXIMA ▶</button>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div id="MAPWRAP">
+        <div id="MAPTITLE">🗺 MAPA DO MUNDO</div>
+        <div id="MAPZONES"></div>
+        <button id="MAPCLOSE" onclick="closeMap()">✕ FECHAR [ESC]</button>
+      </div>
+
+      <!-- Level Up -->
+      <div id="LVLWRAP">
+        <div id="LVLCARD">
+          <span class="lvll">✦ LEVEL UP! ✦</span>
+          <span class="lvln" id="LVLBIG">2</span>
+          <div class="lvlp" id="LVLPERKS">Nova zona desbloqueada!</div>
+          <button class="lvlbtn" onclick="closeLvlUp()">CONTINUAR A JORNADA</button>
+        </div>
+      </div>
+
+      <!-- Help -->
+      <div id="HELPWRAP">
+        <div id="HELPBOX">
+          <div class="helptitle">❓ COMO JOGAR</div>
+          <div class="hgrid">
+            <div class="hitem"><span class="hkey">W/A/S/D</span><span class="hdesc">Mover personagem</span></div>
+            <div class="hitem"><span class="hkey">↑↓←→</span><span class="hdesc">Alternativa WASD</span></div>
+            <div class="hitem"><span class="hkey">E</span><span class="hdesc">Interagir com NPC próximo</span></div>
+            <div class="hitem"><span class="hkey">M</span><span class="hdesc">Abrir/fechar mapa</span></div>
+            <div class="hitem"><span class="hkey">ENTER</span><span class="hdesc">Avançar diálogo</span></div>
+            <div class="hitem"><span class="hkey">ESC</span><span class="hdesc">Fechar janelas</span></div>
+            <div class="hitem"><span class="hkey">H</span><span class="hdesc">Esta tela de ajuda</span></div>
+            <div class="hitem"><span class="hkey">Tab</span><span class="hdesc">Alternar abas do painel</span></div>
+          </div>
+          <div style="font-family:'VT323',monospace;font-size:clamp(14px,2.5vw,18px);color:var(--tdim);margin-bottom:14px;text-align:center;line-height:1.7">
+            Aproxime-se de um NPC e pressione <span style="color:var(--A)">E</span> para interagir.<br>
+            Responda quizzes, ganhe XP e desbloqueie novas zonas.<br>
+            Acompanhe seu progresso no painel lateral direito.
+          </div>
+          <button id="HELPCLOSE" onclick="closeHelp()">ENTENDIDO — CONTINUAR</button>
+        </div>
+      </div>
+
+      <div id="NOTIFS"></div>
+      <div id="MMAP"><div id="MMAPLABEL">MINIMAP</div><canvas id="MMC" width="88" height="66"></canvas></div>
+      <div id="CHINT"><span>WASD/↑↓←→</span> Mover &nbsp;<span>E</span> Interagir &nbsp;<span>M</span> Mapa &nbsp;<span>H</span> Ajuda</div>
+      <button id="PANELTOGGLE" onclick="togglePanel()">📋</button>
+    </div>
+
+    <div id="PANEL">
+      <div id="PTABS">
+        <button class="ptab on" onclick="setTab('know',this)"><span class="ptab-i">📚</span>Saber</button>
+        <button class="ptab" onclick="setTab('quest',this)"><span class="ptab-i">📋</span>Quests</button>
+        <button class="ptab" onclick="setTab('skill',this)"><span class="ptab-i">⚡</span>Skills</button>
+        <button class="ptab" onclick="setTab('world',this)"><span class="ptab-i">🗺</span>Mundo</button>
+      </div>
+      <div id="PBODY"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════ */
+const CUR = document.getElementById('CUR');
+if(CUR) document.addEventListener('mousemove', e => { CUR.style.left=e.clientX+'px'; CUR.style.top=e.clientY+'px'; });
+
+/* ══════════════════════════════════════════
+   STARS
+══════════════════════════════════════════ */
+(function(){
+  const sc=document.getElementById('STARS'), sx=sc.getContext('2d');
+  function r(){sc.width=window.innerWidth;sc.height=window.innerHeight;}
+  r(); window.addEventListener('resize',r);
+  const stars=Array.from({length:200},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,sp:Math.random()*.00015+.00004,ph:Math.random()*Math.PI*2,c:Math.random()>.85?'#5effc8':Math.random()>.7?'#9b59ff':'#fff'}));
+  function draw(t){
+    sx.clearRect(0,0,sc.width,sc.height);
+    stars.forEach(s=>{
+      sx.globalAlpha=.2+.5*Math.sin(t*.001+s.ph);
+      sx.fillStyle=s.c;sx.beginPath();
+      sx.arc(s.x*sc.width,s.y*sc.height,s.r,0,Math.PI*2);sx.fill();
+    });
+    sx.globalAlpha=1;requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ══════════════════════════════════════════
+   INTRO SLIDES
+══════════════════════════════════════════ */
+let SI=0;
+function goSlide(n){
+  document.getElementById('S'+SI).classList.remove('on');
+  SI=n; document.getElementById('S'+n).classList.add('on');
+  document.querySelectorAll('.idot').forEach((d,i)=>d.classList.toggle('on',i===n));
+  document.getElementById('IPREV').style.display=n>0?'inline-block':'none';
+  document.getElementById('INEXT').style.display=n<3?'inline-block':'none';
+  document.getElementById('ISTART').style.display=n===3?'inline-block':'none';
+}
+function nextSlide(){if(SI<3)goSlide(SI+1);}
+function prevSlide(){if(SI>0)goSlide(SI-1);}
+
+function startGame(){
+  const el=document.getElementById('INTRO');
+  el.classList.add('out');
+  setTimeout(()=>{el.style.display='none';document.getElementById('GAME').classList.add('on');initGame();},750);
+}
+
+/* ══════════════════════════════════════════
+   ENGINE SETUP
+══════════════════════════════════════════ */
+const GC=document.getElementById('GC'), ctx=GC.getContext('2d');
+const MMC=document.getElementById('MMC'), mmx=MMC.getContext('2d');
+
+function resizeCanvas(){
+  const w=document.getElementById('CWRAP');
+  GC.width=w.clientWidth; GC.height=w.clientHeight;
+}
+
+/* ══════════════════════════════════════════
+   TILES
+══════════════════════════════════════════ */
+const T={VOID:0,FLOOR:1,WALL:2,PATH:3,GRASS:4,TREE:5,SIGN:6,DESK:7,WATER:8};
+const TW=48,TH=48;
+
+/* ══════════════════════════════════════════
+   MAPS
+   Zone 1 — Acampamento Base (fundamentos ES)
+   Zone 2 — Torre Ágil (métodos ágeis)
+══════════════════════════════════════════ */
+const MAPS={
+  base:{
+    name:'Acampamento Base',bg:'#03030e',
+    cols:24,rows:18,
+    data:[
+      [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+      [2,4,4,5,4,4,4,4,4,5,4,4,4,4,4,5,4,4,4,4,4,5,4,2],
+      [2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],
+      [2,4,4,1,1,1,1,2,4,4,4,4,4,4,4,2,1,1,1,1,4,4,4,2],
+      [2,4,4,1,7,1,1,2,4,4,4,4,4,4,4,2,1,7,1,1,4,4,4,2],
+      [2,4,4,1,1,1,1,3,3,3,3,3,3,3,3,3,1,1,1,1,4,4,4,2],
+      [2,4,4,1,1,1,1,2,4,4,4,4,4,4,4,2,1,1,1,1,4,4,4,2],
+      [2,4,4,2,2,3,2,2,4,4,4,4,4,4,4,2,2,3,2,2,4,4,4,2],
+      [2,4,4,4,4,3,4,4,4,5,4,4,5,4,4,4,4,3,4,4,4,4,4,2],
+      [2,4,4,4,4,3,4,4,4,4,4,4,4,4,4,4,4,3,4,4,4,4,4,2],
+      [2,4,5,4,4,3,4,4,6,4,4,4,4,6,4,4,4,3,4,4,4,5,4,2],
+      [2,4,4,4,4,3,4,4,4,4,4,4,4,4,4,4,4,3,4,4,4,4,4,2],
+      [2,4,4,4,4,3,4,5,4,4,4,4,4,4,5,4,4,3,4,4,4,4,4,2],
+      [2,4,4,4,4,3,4,4,4,4,4,4,4,4,4,4,4,3,4,4,4,4,4,2],
+      [2,4,4,4,4,3,4,4,4,4,4,4,4,4,4,4,4,3,4,4,4,4,4,2],
+      [2,4,4,5,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,4,2],
+      [2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],
+      [2,2,2,2,2,2,2,2,2,2,2,0,0,2,2,2,2,2,2,2,2,2,2,2],
+    ],
+  },
+  agile:{
+    name:'Torre Ágil',bg:'#030310',
+    cols:24,rows:18,
+    data:[
+      [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,2,2,2,2,1,1,1,2,2,2,2,1,1,1,2,2,2,2,1,1,2],
+      [2,1,1,2,7,1,2,1,1,1,2,7,1,2,1,1,1,2,7,1,2,1,1,2],
+      [2,1,1,2,1,1,2,1,1,1,2,1,1,2,1,1,1,2,1,1,2,1,1,2],
+      [2,1,1,2,2,2,2,1,1,1,2,2,2,2,1,1,1,2,2,2,2,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,6,1,1,1,1,1,1,6,1,1,1,6,1,1,1,1,1,6,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,1,1,3,3,3,3,3,3,3,3,3,3,3,3,3,1,1,1,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+      [2,2,2,2,2,2,2,2,2,2,2,0,0,2,2,2,2,2,2,2,2,2,2,2],
+    ],
+  },
+};
+
+/* ══════════════════════════════════════════
+   NPC DATA — Progressão pedagógica correta
+   ZONA BASE: fundamentos de ES (antes de ágil)
+   ZONA AGILE: métodos ágeis
+══════════════════════════════════════════ */
+const NPCS={
+  base:[
+    /* ── NPC 1: O que é Engenharia de Software ── */
+    {id:'mentor',x:4.5*TW,y:4.8*TH,
+     color:'#ffd166',emoji:'🧙‍♂️',name:'Prof. Ada',role:'Fundamentos de ES',
+     dlgs:[
+       {t:'Bem-vindo ao CodeQuest! Sou a Professora Ada! 👩‍🏫\n\nVamos começar do início: o que é Engenharia de Software?\n\nÉ a disciplina que aplica princípios de engenharia ao desenvolvimento de software de forma sistemática, disciplinada e mensurável.'},
+       {t:'📖 Por que "engenharia"?\n\nAssim como engenheiros civis planejam pontes antes de construir, engenheiros de software planejam sistemas antes de programar.\n\nSoftware sem engenharia → projetos atrasados, com bugs, difíceis de manter e caros de evoluir.'},
+       {t:'🏛️ Os 4 pilares da ES:\n\n1. PROCESSO — como o trabalho é organizado\n2. MÉTODOS — técnicas para construir software\n3. FERRAMENTAS — o que usamos para trabalhar\n4. QUALIDADE — garantia de que funciona bem\n\nFale com os outros professores para aprender cada pilar!',reward:{xp:25,c:'es_intro',quest:'talk_ada'}},
+     ],
+     quiz:{topic:'O que é Engenharia de Software',qs:[
+       {q:'Por que a Engenharia de Software surgiu como disciplina?',
+        opts:['Para criar linguagens de programação','Para resolver a "crise do software" dos anos 1960-70','Para substituir programadores','Para criar hardware melhor'],
+        ok:1,exp:'A "Crise do Software" (anos 1960-70) foi um período de projetos atrasados, sobre-orçados e cheios de bugs. A ES surgiu para aplicar disciplina de engenharia ao desenvolvimento de software.'},
+       {q:'O que NÃO é um dos 4 pilares da Engenharia de Software?',
+        opts:['Processo','Marketing','Métodos','Qualidade'],
+        ok:1,exp:'Os 4 pilares da ES são: Processo, Métodos, Ferramentas e Qualidade. Marketing é uma área de negócios, não da disciplina de Engenharia de Software.'},
+       {q:'O que é "débito técnico"?',
+        opts:['Dívida financeira da empresa','Custo futuro de manter/refatorar código feito às pressas','Bugs em produção','Documentação desatualizada'],
+        ok:1,exp:'Débito Técnico é a consequência de tomar atalhos no desenvolvimento. Quanto mais tempo passa sem resolver, maior o "juros": código mais difícil de manter, testar e evoluir.'},
+     ]}},
+
+    /* ── NPC 2: Ciclo de Vida de Software ── */
+    {id:'ciclovida',x:16.5*TW,y:4.8*TH,
+     color:'#a8edea',emoji:'🔄',name:'Prof. Dijkstra',role:'Ciclo de Vida de Software',
+     dlgs:[
+       {t:'Olá! Sou o Professor Dijkstra — especialista em Ciclo de Vida de Software! 🔄\n\nTodo software passa por fases desde a ideia até a aposentadoria. A isso chamamos SDLC: Software Development Life Cycle.'},
+       {t:'📋 As fases do SDLC:\n\n1. PLANEJAMENTO — viabilidade, escopo, custo\n2. REQUISITOS — o que o software deve fazer?\n3. DESIGN — como será a arquitetura?\n4. IMPLEMENTAÇÃO — escrever o código\n5. TESTES — verificar e validar\n6. DEPLOY — colocar em produção\n7. MANUTENÇÃO — evoluir e corrigir'},
+       {t:'🔍 Verificação vs Validação:\n\n• VERIFICAÇÃO — "Estamos construindo o sistema CERTO?"\n  (segue a especificação?)\n\n• VALIDAÇÃO — "Estamos construindo o sistema DO JEITO CERTO?"\n  (o cliente fica satisfeito?)\n\nAmbas são essenciais — uma sem a outra não basta!',reward:{xp:30,c:'ciclo_vida',quest:'learn_sdlc'}},
+     ],
+     quiz:{topic:'Ciclo de Vida de Software',qs:[
+       {q:'O que significa SDLC?',
+        opts:['Software Design and Layout Creation','Software Development Life Cycle','System Data Logic Control','Source Driven Language Code'],
+        ok:1,exp:'SDLC = Software Development Life Cycle (Ciclo de Vida do Desenvolvimento de Software). Define as fases que um projeto de software percorre desde a concepção até a descontinuação.'},
+       {q:'Na fase de REQUISITOS, qual é o objetivo principal?',
+        opts:['Escrever o código','Entender e documentar O QUE o software deve fazer','Testar o sistema','Fazer o deploy'],
+        ok:1,exp:'A fase de Requisitos é sobre entender as necessidades do cliente e stakeholders, documentando o que o sistema deve fazer (funcionais) e como deve se comportar (não-funcionais).'},
+       {q:'O que são requisitos NÃO-FUNCIONAIS?',
+        opts:['Requisitos que o cliente não quer','Restrições de qualidade: desempenho, segurança, usabilidade...','Funcionalidades canceladas','Bugs conhecidos'],
+        ok:1,exp:'Requisitos não-funcionais definem COMO o sistema se comporta — desempenho, escalabilidade, segurança, disponibilidade, usabilidade. Ex: "o sistema deve responder em menos de 2 segundos".'},
+     ]}},
+
+    /* ── NPC 3: Modelos de Processo ── */
+    {id:'processo',x:9*TW,y:10*TH,
+     color:'#c77dff',emoji:'📐',name:'Prof. Sommerville',role:'Modelos de Processo',
+     dlgs:[
+       {t:'Sou o Professor Sommerville! Vou te contar sobre Modelos de Processo! 📐\n\nUm modelo de processo é uma representação simplificada de como o software é desenvolvido — uma receita para organizar o trabalho.'},
+       {t:'🌊 Modelo Cascata (Waterfall — 1970):\n\nO mais antigo e estruturado. Fases sequenciais:\nRequisitos → Design → Código → Testes → Deploy\n\n✓ Simples e documentado\n✗ Rígido — mudanças são caras\n✗ Cliente só vê o produto no final'},
+       {t:'🔁 Modelo Incremental e Espiral:\n\n• INCREMENTAL — divide em versões menores. Entrega valor mais cedo, permite feedback.\n\n• ESPIRAL — combina iteração com análise de risco. Foco em identificar e mitigar riscos a cada volta.\n\nCada modelo tem seu contexto ideal!',reward:{xp:35,c:'modelos_processo'}},
+     ],
+     quiz:{topic:'Modelos de Processo de Software',qs:[
+       {q:'Em qual situação o modelo Cascata é mais adequado?',
+        opts:['Projetos com requisitos que mudam frequentemente','Projetos com requisitos bem definidos e estáveis','Startups ágeis','Projetos sem documentação'],
+        ok:1,exp:'O Cascata é mais adequado quando os requisitos são bem compreendidos e estáveis, como sistemas militares ou contratos governamentais com especificações fixas. Mudanças são muito caras neste modelo.'},
+       {q:'O que caracteriza o desenvolvimento INCREMENTAL?',
+        opts:['Fazer tudo de uma vez ao final','Entregar o software em partes funcionais progressivas','Usar mais programadores','Pular a fase de testes'],
+        ok:1,exp:'No modelo Incremental, o software é desenvolvido e entregue em incrementos. Cada incremento adiciona funcionalidade ao sistema. Permite feedback mais cedo e adapta-se a mudanças com mais facilidade.'},
+     ]}},
+
+    /* ── NPC 4: Qualidade de Software ── */
+    {id:'qualidade',x:14*TW,y:10*TH,
+     color:'#06ffa5',emoji:'🔍',name:'Prof. Myers',role:'Qualidade de Software',
+     dlgs:[
+       {t:'Sou o Professor Myers, especialista em Qualidade! 🔍\n\nQualidade de software não é apenas "funcionar" — é um conjunto de atributos que fazem um software ser excelente para quem usa e fácil de manter.'},
+       {t:'📊 ISO/IEC 25010 — Características de Qualidade:\n\n• Funcionalidade — faz o que deve fazer?\n• Confiabilidade — funciona sem falhar?\n• Usabilidade — é fácil de usar?\n• Eficiência — usa bem os recursos?\n• Manutenibilidade — é fácil de modificar?\n• Portabilidade — roda em ambientes diferentes?\n• Segurança — protege contra ataques?'},
+       {t:'🧪 Tipos de Testes de Software:\n\n• Unitário — testa funções isoladas\n• Integração — testa componentes juntos\n• Sistema — testa o fluxo completo\n• Aceitação (UAT) — o usuário valida\n• Regressão — garante que não quebrou\n• Carga/Performance — testa sob estresse\n\n"Testar é o ato de executar um programa com a intenção de encontrar erros." — Myers',reward:{xp:35,c:'qualidade'}},
+     ],
+     quiz:{topic:'Qualidade de Software',qs:[
+       {q:'O que é um Teste de Regressão?',
+        opts:['Testar novos recursos','Garantir que mudanças não quebraram o que já funcionava','Voltar para versão anterior','Testar em produção'],
+        ok:1,exp:'Testes de Regressão verificam que uma nova mudança (código, configuração) não introduziu bugs em funcionalidades que já funcionavam. São fundamentais em entregas contínuas.'},
+       {q:'Qual norma define as características de qualidade de software?',
+        opts:['ISO 9001','ISO/IEC 25010','IEEE 829','CMMI'],
+        ok:1,exp:'A ISO/IEC 25010 (SQuaRE) define o modelo de qualidade de produto de software, com 8 características principais. A ISO 9001 é de qualidade de processos. A IEEE 829 é de documentação de testes.'},
+       {q:'Qual a diferença entre erro, defeito e falha?',
+        opts:['São sinônimos','Erro=ação humana; Defeito=problema no código; Falha=comportamento incorreto em execução','Falha é o mais grave','Apenas bugs importam'],
+        ok:1,exp:'Erro = ação humana incorreta. Defeito (bug) = resultado do erro no código/documento. Falha = manifestação do defeito em execução. Ex: dev escreveu lógica errada (erro) → bug no código (defeito) → sistema calcula errado (falha).'},
+     ]}},
+  ],
+
+  agile:[
+    /* ── NPC 5: Manifesto Ágil ── */
+    {id:'manifesto',x:4.5*TW,y:4.8*TH,
+     color:'#5effc8',emoji:'⚡',name:'Prof. Beck',role:'Manifesto Ágil',
+     dlgs:[
+       {t:'Bem-vindo à Torre Ágil! Sou o Professor Beck! ⚡\n\nAntes de entrar nos frameworks, precisamos entender a FILOSOFIA por trás de tudo:\n\nO Manifesto Ágil, criado em 2001 por 17 especialistas em Snowbird, Utah.'},
+       {t:'📜 Os 4 Valores do Manifesto Ágil:\n\n1. Indivíduos e interações\n   > Processos e ferramentas\n\n2. Software funcionando\n   > Documentação abrangente\n\n3. Colaboração com o cliente\n   > Negociação de contratos\n\n4. Responder a mudanças\n   > Seguir um plano fixo\n\nO lado direito tem valor, mas o esquerdo é PRIORIDADE!'},
+       {t:'📋 3 dos 12 Princípios Ágeis:\n\n• Entregue software funcionando frequentemente — de semanas a meses, com preferência para períodos mais curtos.\n\n• Mudanças nos requisitos são bem-vindas, mesmo tarde. Processos ágeis se beneficiam de mudanças.\n\n• Times auto-organizados produzem as melhores arquiteturas, requisitos e designs.',reward:{xp:30,c:'manifesto',quest:'visit_tower'}},
+     ],
+     quiz:{topic:'Manifesto Ágil',qs:[
+       {q:'Em que ano foi criado o Manifesto Ágil?',
+        opts:['1995','1999','2001','2005'],
+        ok:2,exp:'O Manifesto Ágil foi criado em fevereiro de 2001, no Snowbird Ski Resort, Utah. Os 17 signatários incluem Kent Beck (XP), Ken Schwaber e Jeff Sutherland (Scrum) e outros grandes nomes.'},
+       {q:'Qual dos itens abaixo NÃO é um valor do Manifesto Ágil?',
+        opts:['Indivíduos e interações','Contratos acima de colaboração','Software funcionando','Responder a mudanças'],
+        ok:1,exp:'O Manifesto valoriza "Colaboração com o cliente" ACIMA de "Negociação de contratos" — não o contrário! Os outros três são valores reais do manifesto.'},
+     ]}},
+
+    /* ── NPC 6: Scrum ── */
+    {id:'scrum',x:16.5*TW,y:4.8*TH,
+     color:'#ff9f43',emoji:'🔄',name:'Prof. Schwaber',role:'Scrum Framework',
+     dlgs:[
+       {t:'Sou o Professor Schwaber, co-criador do Scrum! 🔄\n\nScrum é o framework ágil mais usado no mundo. Organiza o trabalho em SPRINTS — ciclos curtos de 1 a 4 semanas que entregam incrementos reais de software.'},
+       {t:'👥 Os 3 papéis do Scrum:\n\n• PRODUCT OWNER — dono do produto. Prioriza o backlog, representa o negócio e usuários. Define "o quê" construir.\n\n• SCRUM MASTER — facilitador do processo. Remove impedimentos, protege o time, garante que o Scrum seja seguido.\n\n• DEV TEAM — equipe auto-organizada (3-9 pessoas), multidisciplinar, entrega o incremento.'},
+       {t:'📋 As 5 cerimônias do Scrum:\n\n• Sprint Planning — planejar o sprint (4-8h)\n• Daily Scrum — sync de 15 min diários\n• Sprint Review — demonstrar o incremento\n• Sprint Retrospectiva — melhorar o processo\n• Refinement — preparar itens do backlog\n\nDefinition of Done (DoD) = critério compartilhado do que significa "pronto".',reward:{xp:40,c:'scrum',quest:'learn_scrum'}},
+     ],
+     quiz:{topic:'Scrum Framework',qs:[
+       {q:'Qual é a duração máxima do Daily Scrum?',
+        opts:['5 min','15 min','30 min','1 hora'],
+        ok:1,exp:'O Daily Scrum tem máximo 15 minutos. As 3 perguntas clássicas: O que fiz ontem? O que farei hoje? Há algum impedimento? É um evento de sincronização, não de status report.'},
+       {q:'Quem é responsável pelo Product Backlog?',
+        opts:['Scrum Master','Dev Team inteiro','Product Owner','CEO da empresa'],
+        ok:2,exp:'O Product Owner é o único responsável pelo Product Backlog — sua criação, ordenação e conteúdo. Ele pode delegar o trabalho, mas a responsabilidade final é sempre sua.'},
+       {q:'O que é "Definition of Done" (DoD)?',
+        opts:['Quando o prazo acaba','Critérios compartilhados que definem quando um item está completo','Requisitos do cliente','Lista de bugs corrigidos'],
+        ok:1,exp:'DoD é um conjunto de critérios acordados pela equipe para determinar quando um item está realmente "pronto". Ex: código revisado, testes escritos e passando, documentação atualizada, deploy em staging.'},
+     ]}},
+
+    /* ── NPC 7: Kanban ── */
+    {id:'kanban',x:9*TW,y:10*TH,
+     color:'#48dbfb',emoji:'📊',name:'Prof. Anderson',role:'Kanban Method',
+     dlgs:[
+       {t:'Sou o Professor Anderson, especialista em Kanban! 📊\n\nKanban vem do japonês "cartão visual". Surgiu na Toyota nos anos 1940 com Taiichi Ohno para gestão da produção. David Anderson adaptou para software em 2004.'},
+       {t:'📋 Princípios do Kanban:\n\n1. VISUALIZE o fluxo de trabalho (quadro)\n2. LIMITE o WIP (Work In Progress)\n3. GERENCIE o fluxo\n4. Seja EXPLÍCITO sobre políticas\n5. Melhore COLABORATIVAMENTE (Kaizen)\n\nDiferente do Scrum: Kanban é fluxo contínuo, sem sprints ou papéis fixos!'},
+       {t:'📈 Métricas Kanban essenciais:\n\n• Lead Time — tempo total do pedido até entrega ao cliente\n• Cycle Time — tempo do início do trabalho até ficar "done"\n• Throughput — quantos itens entregues por unidade de tempo\n• WIP — itens em progresso agora\n\nWIP Limit evita multitasking e revela gargalos!',reward:{xp:35,c:'kanban'}},
+     ],
+     quiz:{topic:'Método Kanban',qs:[
+       {q:'O que é WIP Limit no Kanban?',
+        opts:['Limite de membros no time','Número máximo de itens em andamento numa coluna','Prazo máximo de uma tarefa','Limite de reuniões por semana'],
+        ok:1,exp:'WIP (Work In Progress) Limit é o número máximo de itens que podem estar em uma coluna/etapa ao mesmo tempo. Evita multitasking excessivo, revela gargalos e melhora o fluxo.'},
+       {q:'Qual é a principal diferença entre Scrum e Kanban?',
+        opts:['Scrum é mais moderno','Scrum usa sprints e papéis; Kanban usa fluxo contínuo sem sprints ou papéis fixos','Kanban não tem quadro','Scrum não tem backlog'],
+        ok:1,exp:'Scrum organiza o trabalho em sprints com papéis definidos (PO, SM, Dev). Kanban é fluxo contínuo sem iterações fixas ou papéis obrigatórios. Ambos são ágeis, mas com abordagens diferentes.'},
+     ]}},
+
+    /* ── NPC 8: XP e DevOps ── */
+    {id:'xpdevops',x:14*TW,y:10*TH,
+     color:'#ff6b9d',emoji:'🛠️',name:'Prof. Martin',role:'XP & DevOps',
+     dlgs:[
+       {t:'Sou o Professor Martin! Vou falar sobre XP e DevOps! 🛠️\n\nExtreme Programming (XP) foi criado por Kent Beck em 1999. Foco em práticas técnicas de alta qualidade: TDD, Pair Programming, Integração Contínua e Refactoring contínuo.'},
+       {t:'🔴🟢🔵 O ciclo TDD (Red-Green-Refactor):\n\n1. RED — escreva um teste que FALHA (ainda não existe o código)\n2. GREEN — escreva o MÍNIMO de código para o teste passar\n3. REFACTOR — melhore o código sem quebrar os testes\n\nIsso gera: código bem testado, design emergente e confiança para refatorar.'},
+       {t:'🚀 DevOps — unindo Dev e Ops:\n\nO objetivo é eliminar silos entre desenvolvimento e operações.\n\n🔄 Pipeline CI/CD:\nPush → Build → Testes → Quality Gate → Deploy Staging → Testes de Aceitação → Deploy Produção → Monitoramento\n\nDORA Metrics: Deployment Frequency, Lead Time, MTTR, Change Failure Rate.',reward:{xp:45,c:'xp_devops',quest:'complete_agile'}},
+     ],
+     quiz:{topic:'XP e DevOps',qs:[
+       {q:'No TDD, qual é a ordem correta do ciclo?',
+        opts:['Código → Teste → Refactor','Teste → Código → Refactor','Refactor → Teste → Código','Design → Teste → Código'],
+        ok:1,exp:'O ciclo TDD é Red-Green-Refactor: 1) Escreva um teste que falha (Red), 2) Escreva o mínimo de código para passar (Green), 3) Refatore mantendo testes verdes. Isso promove design emergente.'},
+       {q:'O que é CI/CD?',
+        opts:['Customer Interface / Customer Design','Continuous Integration / Continuous Delivery','Code Inspection / Code Deployment','Component Integration / Component Delivery'],
+        ok:1,exp:'CI (Continuous Integration) = integrar código frequentemente com builds e testes automáticos. CD = entregar automaticamente para staging (Delivery) ou produção (Deployment). Juntos, aceleram o ciclo de entrega com qualidade.'},
+       {q:'O que mede o MTTR (Mean Time To Recovery)?',
+        opts:['Tempo entre deploys','Tempo médio para recuperar o serviço após uma falha','Velocidade do time','Quantidade de bugs por sprint'],
+        ok:1,exp:'MTTR é uma das 4 métricas DORA. Mede o tempo médio para restaurar o serviço após uma falha em produção. Times de elite têm MTTR menor que 1 hora.'},
+     ]}},
+  ],
+};
+
+/* ══════════════════════════════════════════
+   KNOWLEDGE BASE
+══════════════════════════════════════════ */
+const CONCEPTS={
+  es_intro:   {icon:'⚙️',title:'O que é Eng. de Software',tag:'es',text:'Disciplina que aplica princípios de engenharia ao software de forma sistemática. Surgiu para resolver a "Crise do Software" (1960-70). 4 pilares: Processo, Métodos, Ferramentas e Qualidade. Débito técnico = custo futuro de atalhos.'},
+  ciclo_vida: {icon:'🔄',title:'Ciclo de Vida (SDLC)',tag:'es',text:'Fases: Planejamento → Requisitos → Design → Implementação → Testes → Deploy → Manutenção. Verificação = "construímos certo?" Validação = "construímos o certo?" Requisitos Funcionais vs Não-Funcionais.'},
+  modelos_processo:{icon:'📐',title:'Modelos de Processo',tag:'es',text:'Cascata: sequencial, rígido, bom para req. estáveis. Incremental: entrega em partes, permite feedback. Espiral: iterativo com análise de risco. Cada modelo tem contexto ideal.'},
+  qualidade:  {icon:'🔍',title:'Qualidade de Software',tag:'es',text:'ISO/IEC 25010: Funcionalidade, Confiabilidade, Usabilidade, Eficiência, Manutenibilidade, Portabilidade, Segurança. Testes: Unitário, Integração, Sistema, UAT, Regressão, Performance. Erro→Defeito→Falha.'},
+  manifesto:  {icon:'⚡',title:'Manifesto Ágil (2001)',tag:'ag',text:'4 valores: Indivíduos > Processos | Software > Documentação | Colaboração > Contratos | Mudança > Plano. 12 princípios. 17 signatários. Criado em Snowbird, Utah.'},
+  scrum:      {icon:'🔄',title:'Scrum Framework',tag:'ag',text:'Sprints 1-4 sem. Papéis: PO (prioriza backlog), SM (facilita), Dev Team (entrega). 5 cerimônias: Planning, Daily(15min), Review, Retro, Refinement. DoD = critério de "pronto".'},
+  kanban:     {icon:'📊',title:'Kanban Method',tag:'ag',text:'Fluxo contínuo, sem sprints. WIP Limit evita gargalos. Lead Time (pedido→entrega), Cycle Time (trabalho→done), Throughput. Origem: Toyota 1940. Kaizen = melhoria contínua.'},
+  xp_devops:  {icon:'🛠️',title:'XP & DevOps',tag:'do',text:'XP: TDD (Red→Green→Refactor), Pair Programming, CI, Refactoring. DevOps: elimina silos Dev+Ops. CI/CD pipeline. DORA metrics: Deploy Freq, Lead Time, MTTR, Change Failure Rate.'},
+};
+
+/* ══════════════════════════════════════════
+   QUESTS
+══════════════════════════════════════════ */
+const QUESTS_DEF=[
+  {id:'talk_ada',     title:'Primeira Aula',      desc:'Fale com a Prof. Ada sobre os fundamentos.',  reward:'25 XP'},
+  {id:'learn_sdlc',   title:'Entendendo o SDLC',  desc:'Aprenda o ciclo de vida com Prof. Dijkstra.', reward:'30 XP'},
+  {id:'first_quiz',   title:'Primeira Prova',     desc:'Responda seu primeiro quiz.',                reward:'25 XP'},
+  {id:'quiz_perfect', title:'Nota 10!',            desc:'Acerte todas as questões de um quiz.',        reward:'40 XP + Skill Point'},
+  {id:'visit_tower',  title:'Torre Ágil',          desc:'Explore a Torre Ágil.',                       reward:'30 XP + Nova Zona'},
+  {id:'learn_scrum',  title:'Aprendendo Scrum',    desc:'Aprenda Scrum com Prof. Schwaber.',           reward:'40 XP'},
+  {id:'complete_agile',title:'Formado em Ágil',   desc:'Complete todos os NPCs da Torre Ágil.',       reward:'80 XP + Skill Point'},
+  {id:'all_concepts', title:'Enciclopédia Dev',   desc:'Desbloqueie todos os conceitos.',             reward:'100 XP + Título Especial'},
+];
+
+/* ══════════════════════════════════════════
+   ZONES (world map)
+══════════════════════════════════════════ */
+const ZONES=[
+  {id:'base',  name:'Acampamento Base', icon:'🏕️', desc:'Fundamentos de ES', unlocked:true},
+  {id:'agile', name:'Torre Ágil',       icon:'⚡', desc:'Métodos Ágeis',     unlocked:false, reqLvl:2},
+  {id:'arch',  name:'Fortaleza Arq.',   icon:'🏗️', desc:'Arquitetura & Design Patterns', unlocked:false, reqLvl:4, coming:true},
+  {id:'data',  name:'Caverna dos Dados',icon:'🗄️', desc:'Modelagem & SQL',   unlocked:false, reqLvl:5, coming:true},
+  {id:'cloud', name:'Nave Cloud',       icon:'☁️', desc:'DevOps & Cloud',    unlocked:false, reqLvl:7, coming:true},
+];
+
+/* ══════════════════════════════════════════
+   SKILLS
+══════════════════════════════════════════ */
+const SKILLS_DEF=[
+  {id:'fast_learn', name:'Aprendizado Rápido', icon:'🧠', cost:1, desc:'+15% XP em todos os quizzes'},
+  {id:'explorer',   name:'Explorador',         icon:'🗺️', cost:1, desc:'Revela NPCs no minimap'},
+  {id:'scrum_cert', name:'Cert. Scrum',         icon:'🏅', cost:2, desc:'Desbloqueie diálogos extras'},
+  {id:'devops_pro', name:'DevOps Pro',           icon:'⚙️', cost:2, desc:'+25% XP em DevOps'},
+  {id:'architect',  name:'Arquiteto',            icon:'🏗️', cost:3, desc:'Preview de Arquitetura'},
+  {id:'full_stack', name:'Full Stack Mind',      icon:'⭐', cost:4, desc:'+20% XP em tudo'},
+];
+
+/* ══════════════════════════════════════════
+   GAME STATE
+══════════════════════════════════════════ */
+const GS={
+  xp:0,xpNext:100,lvl:1,hp:100,hpMax:100,
+  zone:'base',
+  concepts:new Set(),quests:new Set(),skills:new Set(),
+  npcDone:new Set(),sp:0,tab:'know',
+  inDialog:false,inQuiz:false,mapOpen:false,helpOpen:false,
+};
+
+/* ══════════════════════════════════════════
+   PLAYER
+══════════════════════════════════════════ */
+const PL={x:5*TW,y:5*TH,w:22,h:34,speed:3.2,facing:'down',moving:false};
+const CAM={x:0,y:0};
+let npcs=[];
+
+function updateCam(){
+  const m=MAPS[GS.zone];
+  CAM.x=Math.max(0,Math.min(PL.x+PL.w/2-GC.width/2,  m.cols*TW-GC.width));
+  CAM.y=Math.max(0,Math.min(PL.y+PL.h/2-GC.height/2, m.rows*TH-GC.height));
+}
+
+/* ══════════════════════════════════════════
+   INPUT
+══════════════════════════════════════════ */
+const K={};
+document.addEventListener('keydown',e=>{
+  K[e.key]=true;
+  if(e.key==='e'||e.key==='E') tryInteract();
+  if(e.key==='m'||e.key==='M') toggleMap();
+  if(e.key==='h'||e.key==='H') openHelp();
+  if((e.key==='Enter'||e.key===' ')&&GS.inDialog&&!GS.inQuiz) advDlg();
+  if(e.key==='Escape'){closeMap();closeHelp();if(GS.inDialog)endDlg();}
+  if(e.key==='Tab'){e.preventDefault();cycleTab();}
+});
+document.addEventListener('keyup',e=>{K[e.key]=false;});
+
+/* ══════════════════════════════════════════
+   TILE DRAWING
+══════════════════════════════════════════ */
+function drawTile(tile,px,py){
+  switch(tile){
+    case T.VOID:ctx.fillStyle='#000';ctx.fillRect(px,py,TW,TH);break;
+    case T.FLOOR:
+      ctx.fillStyle='#0c1222';ctx.fillRect(px,py,TW,TH);
+      ctx.strokeStyle='rgba(30,30,60,.5)';ctx.lineWidth=.5;ctx.strokeRect(px+.5,py+.5,TW-1,TH-1);break;
+    case T.WALL:
+      ctx.fillStyle='#080810';ctx.fillRect(px,py,TW,TH);
+      ctx.fillStyle='#111125';ctx.fillRect(px,py,TW,10);
+      ctx.fillStyle='rgba(94,255,200,.025)';ctx.fillRect(px,py,TW,2);
+      [0,1,2].forEach(b=>{ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(px+4+b*14,py+13,10,18);});break;
+    case T.PATH:
+      ctx.fillStyle='#14143a';ctx.fillRect(px,py,TW,TH);
+      ctx.strokeStyle='rgba(94,255,200,.07)';ctx.lineWidth=.5;ctx.strokeRect(px+2,py+2,TW-4,TH-4);break;
+    case T.GRASS:
+      ctx.fillStyle='#07101a';ctx.fillRect(px,py,TW,TH);
+      const s=(px+py)%13;
+      [0,1,2].forEach(g=>{ctx.fillStyle='#0d1e2a';ctx.fillRect(px+(s+g*14)%38,py+(s+g*9)%38,2,5);});break;
+    case T.TREE:
+      ctx.fillStyle='#07101a';ctx.fillRect(px,py,TW,TH);
+      ctx.fillStyle='#3d2000';ctx.fillRect(px+TW/2-4,py+TH/2+4,8,TH/2-4);
+      ctx.fillStyle='#0c2818';ctx.beginPath();ctx.arc(px+TW/2,py+TH/3,15,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#174830';ctx.beginPath();ctx.arc(px+TW/2-5,py+TH/3+4,9,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(px+TW/2+5,py+TH/3+6,8,0,Math.PI*2);ctx.fill();break;
+    case T.SIGN:
+      ctx.fillStyle='#07101a';ctx.fillRect(px,py,TW,TH);
+      ctx.fillStyle='#6b4a00';ctx.fillRect(px+TW/2-3,py+TH/2,6,TH/2);
+      ctx.fillStyle='#b87800';ctx.fillRect(px+TW/2-13,py+TH/3,26,20);
+      ctx.fillStyle='#000';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('?',px+TW/2,py+TH/3+14);break;
+    case T.DESK:
+      ctx.fillStyle='#0c1222';ctx.fillRect(px,py,TW,TH);
+      ctx.fillStyle='#181e3a';ctx.fillRect(px+4,py+8,TW-8,TH-16);
+      ctx.fillStyle='#5effc8';ctx.fillRect(px+8,py+12,TW-16,3);
+      ctx.fillStyle='rgba(94,255,200,.08)';ctx.fillRect(px+4,py+8,TW-8,3);break;
+  }
+}
+
+let glowT=0;
+function drawScene(){
+  const m=MAPS[GS.zone];
+  const c0=Math.max(0,Math.floor(CAM.x/TW)),r0=Math.max(0,Math.floor(CAM.y/TH));
+  const c1=Math.min(m.cols,Math.ceil((CAM.x+GC.width)/TW)),r1=Math.min(m.rows,Math.ceil((CAM.y+GC.height)/TH));
+  for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++) drawTile(m.data[r][c],c*TW-CAM.x,r*TH-CAM.y);
+}
+
+function drawNPC(n){
+  const px=n.x-CAM.x,py=n.y-CAM.y;
+  if(px<-60||px>GC.width+60||py<-60||py>GC.height+60) return;
+  const bob=Math.sin(glowT*.05+n.x*.01)*3;
+  const done=GS.npcDone.has(n.id);
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,py+18+bob,11,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=n.color;ctx.fillRect(px-10,py-20+bob,20,26);
+  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(px-10,py-20+bob,20,5);
+  ctx.fillStyle=n.color;ctx.fillRect(px-9,py-38+bob,18,16);
+  ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(px-5,py-32+bob,4,4);ctx.fillRect(px+1,py-32+bob,4,4);
+  ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(px-4,py-32+bob,1,1);ctx.fillRect(px+2,py-32+bob,1,1);
+  if(done){
+    ctx.fillStyle='rgba(46,204,113,.9)';ctx.beginPath();ctx.arc(px+9,py-38+bob,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#000';ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillText('✓',px+9,py-35+bob);
+  }
+  const dist=Math.hypot(PL.x+PL.w/2-n.x,PL.y+PL.h/2-n.y);
+  if(dist<90){
+    const fy=Math.sin(Date.now()*.004)*4;
+    ctx.fillStyle='rgba(94,255,200,.95)';ctx.font='bold 12px "Press Start 2P"';ctx.textAlign='center';ctx.fillText('[E]',px,py-50+fy+bob);
+    ctx.strokeStyle=`rgba(94,255,200,${.25+.15*Math.sin(Date.now()*.006)})`;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(px,py-8,22,0,Math.PI*2);ctx.stroke();
+  }
+  const nw=Math.max(52,ctx.measureText(n.role||n.name).width+20);
+  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(px-nw/2,py-55+bob,nw,14);
+  ctx.fillStyle=n.color;ctx.font='6px "Press Start 2P"';ctx.textAlign='center';
+  ctx.fillText(n.role||n.name,px,py-44+bob);
+}
+
+function drawPlayer(){
+  const px=PL.x-CAM.x,py=PL.y-CAM.y;
+  const bob=PL.moving?Math.sin(glowT*.3)*3:0;
+  const leg=PL.moving?Math.sin(glowT*.3)*7:0;
+  const sg=ctx.createRadialGradient(px+PL.w/2,py+PL.h+2,0,px+PL.w/2,py+PL.h+2,17);
+  sg.addColorStop(0,'rgba(94,255,200,.18)');sg.addColorStop(1,'transparent');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(px+PL.w/2,py+PL.h,17,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1a2060';ctx.fillRect(px+3,py+22+bob,8,13+leg);ctx.fillRect(px+PL.w-11,py+22+bob,8,13-leg);
+  ctx.fillStyle='#0c2518';ctx.fillRect(px+1,py+10+bob,PL.w-2,16);
+  ctx.fillStyle='rgba(94,255,200,.7)';ctx.fillRect(px+1,py+10+bob,PL.w-2,3);
+  ctx.fillStyle='#0c2518';ctx.fillRect(px-4,py+11+bob-(PL.moving?leg*.4:0),5,12);ctx.fillRect(px+PL.w-1,py+11+bob+(PL.moving?leg*.4:0),5,12);
+  ctx.fillStyle='#cc8855';ctx.fillRect(px+4,py-4+bob,PL.w-8,14);
+  if(PL.facing!=='up'){
+    ctx.fillStyle='#0a0a14';ctx.fillRect(px+5,py+1+bob,3,4);ctx.fillRect(px+PL.w-8,py+1+bob,3,4);
+    ctx.fillStyle='#5effc8';ctx.fillRect(px+6,py+2+bob,1,2);ctx.fillRect(px+PL.w-7,py+2+bob,1,2);
+  }
+  ctx.fillStyle='#150f00';ctx.fillRect(px+4,py-4+bob,PL.w-8,5);ctx.fillRect(px+4,py-4+bob,3,9);
+}
+
+function drawMinimap(){
+  const m=MAPS[GS.zone],sw=88/(m.cols*TW),sh=66/(m.rows*TH);
+  mmx.fillStyle='#04040c';mmx.fillRect(0,0,88,66);
+  for(let r=0;r<m.rows;r++)for(let c=0;c<m.cols;c++){
+    const t=m.data[r][c];
+    mmx.fillStyle=t===T.WALL?'#1c1c34':t===T.FLOOR?'#0c1222':t===T.PATH?'#14143a':t===T.SIGN?'#b87800':'#04040c';
+    mmx.fillRect(c*TW*sw,r*TH*sh,TW*sw,TH*sh);
+  }
+  npcs.forEach(n=>{mmx.fillStyle=n.color;mmx.fillRect(n.x*sw-2,n.y*sh-2,4,4);});
+  mmx.fillStyle='#5effc8';mmx.fillRect(PL.x*sw-3,PL.y*sh-3,6,6);
+  mmx.strokeStyle='rgba(94,255,200,.25)';mmx.lineWidth=1;
+  mmx.strokeRect(CAM.x*sw,CAM.y*sh,GC.width*sw,GC.height*sh);
+}
+
+/* ══════════════════════════════════════════
+   PHYSICS
+══════════════════════════════════════════ */
+function solid(tx,ty){
+  const m=MAPS[GS.zone];
+  if(tx<0||ty<0||tx>=m.cols||ty>=m.rows) return true;
+  const t=m.data[ty][tx];return t===T.WALL||t===T.TREE||t===T.VOID;
+}
+function movePlayer(){
+  if(GS.inDialog||GS.inQuiz||GS.mapOpen||GS.helpOpen) return;
+  let dx=0,dy=0;
+  if(K['ArrowLeft']||K['a']||K['A']) dx=-1;
+  if(K['ArrowRight']||K['d']||K['D']) dx=1;
+  if(K['ArrowUp']||K['w']||K['W']) dy=-1;
+  if(K['ArrowDown']||K['s']||K['S']) dy=1;
+  if(dx&&dy){dx*=.707;dy*=.707;}
+  PL.moving=!!(dx||dy);
+  if(PL.moving) PL.facing=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  const sp=PL.speed;
+  const nx=PL.x+dx*sp,ty0=Math.floor(PL.y/TH),ty1=Math.floor((PL.y+PL.h-1)/TH);
+  if(!solid(Math.floor(nx/TW),ty0)&&!solid(Math.floor(nx/TW),ty1)&&!solid(Math.floor((nx+PL.w-1)/TW),ty0)&&!solid(Math.floor((nx+PL.w-1)/TW),ty1)) PL.x=nx;
+  const ny=PL.y+dy*sp,lx=Math.floor(PL.x/TW),rx=Math.floor((PL.x+PL.w-1)/TW);
+  if(!solid(lx,Math.floor(ny/TH))&&!solid(rx,Math.floor(ny/TH))&&!solid(lx,Math.floor((ny+PL.h-1)/TH))&&!solid(rx,Math.floor((ny+PL.h-1)/TH))) PL.y=ny;
+  checkExit();
+}
+function checkExit(){
+  const m=MAPS[GS.zone];
+  const pcx=Math.floor((PL.x+PL.w/2)/TW),pcy=Math.floor((PL.y+PL.h)/TH);
+  if(pcy>=m.rows-1&&pcx>=m.cols/2-1&&pcx<=m.cols/2+1){
+    if(GS.zone==='base'&&ZONES.find(z=>z.id==='agile').unlocked) travelTo('agile');
+    else if(GS.zone==='agile') travelTo('base');
+    else if(GS.zone==='base'&&!ZONES.find(z=>z.id==='agile').unlocked) notif('🔒 Alcance Level 2 para desbloquear a Torre Ágil!','');
+  }
+}
+
+/* ══════════════════════════════════════════
+   INTERACTION
+══════════════════════════════════════════ */
+let lastI=0;
+function tryInteract(){
+  if(GS.inQuiz||GS.mapOpen||GS.helpOpen) return;
+  if(GS.inDialog){advDlg();return;}
+  const now=Date.now();if(now-lastI<350) return;lastI=now;
+  let best=null,bd=90;
+  npcs.forEach(n=>{const d=Math.hypot(PL.x+PL.w/2-n.x,PL.y+PL.h/2-n.y);if(d<bd){bd=d;best=n;}});
+  if(best) startDlg(best);
+}
+
+/* ══════════════════════════════════════════
+   DIALOG
+══════════════════════════════════════════ */
+let DLG={npc:null,idx:0,typing:false,full:'',timer:null};
+function startDlg(npc){
+  GS.inDialog=true;DLG.npc=npc;DLG.idx=0;
+  document.getElementById('DLGAV').textContent=npc.emoji;
+  document.getElementById('DLGNAME').textContent=npc.name;
+  document.getElementById('DLGROLE').textContent=npc.role||'';
+  document.getElementById('DLGWRAP').classList.add('on');
+  showDlgStep();
+  // quest hooks
+  if(npc.id==='mentor') completeQuest('talk_ada');
+  if(npc.id==='ciclovida') completeQuest('learn_sdlc');
+  if(npc.id==='scrum') completeQuest('learn_scrum');
+}
+function showDlgStep(){
+  const step=DLG.npc.dlgs[DLG.idx];
+  if(!step){
+    const q=DLG.npc.quiz;
+    if(q&&!GS.npcDone.has(DLG.npc.id)){document.getElementById('DLGWRAP').classList.remove('on');startQuiz(DLG.npc,q);}
+    else endDlg();return;
+  }
+  document.getElementById('DLGCHOICES').innerHTML='';
+  document.getElementById('DLGCONT').style.display='none';
+  typeText(step.t,()=>{document.getElementById('DLGCONT').style.display='inline-block';});
+}
+let typeT2=null;
+function typeText(txt,cb){
+  const el=document.getElementById('DLGTXT');el.textContent='';DLG.full=txt;DLG.typing=true;
+  let i=0;clearInterval(typeT2);
+  typeT2=setInterval(()=>{if(i<txt.length){el.textContent+=txt[i];i++;}else{clearInterval(typeT2);DLG.typing=false;cb();}},13);
+}
+function advDlg(){
+  if(DLG.typing){clearInterval(typeT2);document.getElementById('DLGTXT').textContent=DLG.full;DLG.typing=false;document.getElementById('DLGCONT').style.display='inline-block';return;}
+  const step=DLG.npc.dlgs[DLG.idx];
+  if(step?.reward){const r=step.reward;if(r.xp)addXP(r.xp);if(r.c)unlockC(r.c);if(r.quest)completeQuest(r.quest);}
+  DLG.idx++;showDlgStep();
+}
+function endDlg(){
+  GS.inDialog=false;clearInterval(typeT2);
+  document.getElementById('DLGWRAP').classList.remove('on');
+  GS.npcDone.add(DLG.npc?.id);loadNPCs();renderPanel();
+}
+
+/* ══════════════════════════════════════════
+   QUIZ
+══════════════════════════════════════════ */
+let QZ={npc:null,data:null,idx:0,answered:false,correct:0};
+function startQuiz(npc,quiz){
+  GS.inQuiz=true;QZ.npc=npc;QZ.data=quiz;QZ.idx=0;QZ.correct=0;QZ.answered=false;
+  document.getElementById('QZWRAP').classList.add('on');showQZ();
+}
+function showQZ(){
+  const q=QZ.data.qs[QZ.idx];
+  document.getElementById('QZTOP').textContent='🧩 '+QZ.data.topic;
+  document.getElementById('QZPROG').textContent=`Questão ${QZ.idx+1} de ${QZ.data.qs.length}`;
+  document.getElementById('QZQ').textContent=q.q;
+  document.getElementById('QZFB').textContent='';document.getElementById('QZFB').style.borderLeftColor='var(--border2)';
+  document.getElementById('QZNEXT').style.display='none';QZ.answered=false;
+  const div=document.getElementById('QZOPTS');div.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');btn.className='qo';btn.textContent=String.fromCharCode(65+i)+') '+o;
+    btn.onclick=()=>answerQZ(i);div.appendChild(btn);
+  });
+}
+function answerQZ(chosen){
+  if(QZ.answered) return;QZ.answered=true;
+  const q=QZ.data.qs[QZ.idx],ok=chosen===q.ok;
+  document.querySelectorAll('.qo')[chosen].classList.add(ok?'ok':'bad');
+  if(!ok) document.querySelectorAll('.qo')[q.ok].classList.add('ok');
+  const fb=document.getElementById('QZFB');
+  if(ok){
+    fb.textContent='✓ Correto! '+q.exp;fb.style.color='var(--green)';fb.style.borderLeftColor='var(--green)';
+    addXP(GS.skills.has('fast_learn')?Math.floor(25*1.15):25);QZ.correct++;
+    if(!GS.quests.has('first_quiz')) completeQuest('first_quiz');
+  } else {
+    fb.textContent='✗ Incorreto. '+q.exp;fb.style.color='var(--red)';fb.style.borderLeftColor='var(--red)';addXP(5);
+  }
+  document.getElementById('QZNEXT').style.display='inline-block';
+  document.getElementById('QZNEXT').textContent=QZ.idx<QZ.data.qs.length-1?'PRÓXIMA QUESTÃO ▶':'VER RESULTADO ▶';
+}
+function advQuiz(){
+  QZ.idx++;
+  if(QZ.idx<QZ.data.qs.length) showQZ();
+  else {
+    GS.inQuiz=false;GS.inDialog=false;
+    document.getElementById('QZWRAP').classList.remove('on');
+    const perf=QZ.correct===QZ.data.qs.length;
+    notif(perf?'🏆 PERFEITO! '+QZ.correct+'/'+QZ.data.qs.length:'📝 Quiz: '+QZ.correct+'/'+QZ.data.qs.length+' corretas',perf?'xp':'');
+    if(perf){addXP(30);if(!GS.quests.has('quiz_perfect')) completeQuest('quiz_perfect');}
+    GS.npcDone.add(QZ.npc.id);
+    // check agile complete
+    const agNPCs=NPCS.agile.map(n=>n.id);
+    if(agNPCs.every(id=>GS.npcDone.has(id))&&!GS.quests.has('complete_agile')) completeQuest('complete_agile');
+    if(GS.concepts.size>=Object.keys(CONCEPTS).length&&!GS.quests.has('all_concepts')) completeQuest('all_concepts');
+    loadNPCs();renderPanel();
+  }
+}
+
+/* ══════════════════════════════════════════
+   XP & LEVELS
+══════════════════════════════════════════ */
+function addXP(amt){
+  if(GS.skills.has('full_stack')) amt=Math.floor(amt*1.2);
+  GS.xp+=amt;notif('+'+amt+' XP','xp');
+  while(GS.xp>=GS.xpNext){GS.xp-=GS.xpNext;GS.lvl++;GS.xpNext=Math.floor(GS.xpNext*1.45);GS.sp++;doLvlUp();}
+  updateHUD();renderPanel();
+}
+function doLvlUp(){
+  const perks=[];
+  document.getElementById('LVLBIG').textContent=GS.lvl;
+  if(GS.lvl===2){ZONES.find(z=>z.id==='agile').unlocked=true;perks.push('Torre Ágil desbloqueada! 🗺️');}
+  if(GS.lvl===4){ZONES.find(z=>z.id==='arch').unlocked=true;}
+  perks.push('+1 Skill Point disponível ⚡');
+  document.getElementById('LVLPERKS').textContent=perks.join(' • ');
+  document.getElementById('LVLWRAP').classList.add('on');
+}
+function closeLvlUp(){document.getElementById('LVLWRAP').classList.remove('on');renderPanel();}
+function updateHUD(){
+  document.getElementById('XPFILL').style.width=(GS.xp/GS.xpNext*100)+'%';
+  document.getElementById('XPVAL').textContent=GS.xp+'/'+GS.xpNext;
+  document.getElementById('LVLNUM').textContent=GS.lvl;
+  const prog=GS.concepts.size/Object.keys(CONCEPTS).length*100;
+  document.getElementById('PROGBAR').style.width=prog+'%';
+}
+
+/* ══════════════════════════════════════════
+   CONCEPTS / QUESTS
+══════════════════════════════════════════ */
+function unlockC(id){
+  if(GS.concepts.has(id)) return;
+  GS.concepts.add(id);
+  notif('📚 '+CONCEPTS[id]?.title,'unlock');renderPanel();updateHUD();
+}
+function completeQuest(id){
+  if(GS.quests.has(id)) return;GS.quests.add(id);
+  const q=QUESTS_DEF.find(q=>q.id===id);
+  if(q) notif('📋 Quest: '+q.title,'quest');
+  renderPanel();
+}
+
+/* ══════════════════════════════════════════
+   MAP
+══════════════════════════════════════════ */
+function buildMap(){
+  const div=document.getElementById('MAPZONES');div.innerHTML='';
+  ZONES.forEach((z,i)=>{
+    if(i>0){const a=document.createElement('div');a.className='marrow';a.textContent='→';div.appendChild(a);}
+    const el=document.createElement('div');
+    const isHere=GS.zone===z.id,isLocked=!z.unlocked||z.coming;
+    el.className='mzone'+(isHere?' here':'')+(isLocked?' locked':'');
+    const statusTxt=isHere?'★ AQUI':z.coming?'🔨 EM BREVE':z.unlocked?'✓ OK':'🔒 Lv'+z.reqLvl;
+    const statusCls=isHere?'here':z.coming?'soon':z.unlocked?'ok':'';
+    el.innerHTML=`<span class="mzi">${z.icon}</span><div class="mzn">${z.name}</div><div class="mzs ${statusCls}">${statusTxt}</div><div style="font-family:'VT323',monospace;font-size:12px;color:var(--tdim);margin-top:3px">${z.desc}</div>`;
+    el.onclick=z.coming?()=>notif('🔨 Em construção! Em breve...',''):z.unlocked?()=>travelTo(z.id):()=>notif('🔒 Level '+z.reqLvl+' necessário!','');
+    div.appendChild(el);
+  });
+}
+function toggleMap(){if(GS.inDialog||GS.inQuiz) return;GS.mapOpen=!GS.mapOpen;if(GS.mapOpen){buildMap();document.getElementById('MAPWRAP').classList.add('on');}else closeMap();}
+function closeMap(){GS.mapOpen=false;document.getElementById('MAPWRAP').classList.remove('on');}
+
+function travelTo(zone){
+  if(GS.zone===zone){closeMap();return;}
+  closeMap();
+  const fl=document.getElementById('ZFLASH');fl.classList.add('flash');
+  setTimeout(()=>{
+    GS.zone=zone;
+    if(zone==='base'){PL.x=5*TW;PL.y=5*TH;}
+    else if(zone==='agile'){PL.x=11*TW;PL.y=14*TH;}
+    loadNPCs();
+    document.getElementById('HZONE').textContent='📍 '+MAPS[zone].name;
+    notif('→ '+MAPS[zone].name,'quest');fl.classList.remove('flash');renderPanel();
+    if(zone==='agile'&&!GS.quests.has('visit_tower')) completeQuest('visit_tower');
+  },200);
+}
+
+function loadNPCs(){npcs=(NPCS[GS.zone]||[]).map(n=>({...n}));}
+
+/* ══════════════════════════════════════════
+   HELP
+══════════════════════════════════════════ */
+function openHelp(){if(GS.inDialog||GS.inQuiz) return;GS.helpOpen=true;document.getElementById('HELPWRAP').classList.add('on');}
+function closeHelp(){GS.helpOpen=false;document.getElementById('HELPWRAP').classList.remove('on');}
+
+/* mobile panel */
+let panelOpen=false;
+function togglePanel(){
+  panelOpen=!panelOpen;
+  document.getElementById('PANEL').classList.toggle('mopen',panelOpen);
+}
+
+/* ══════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════ */
+function notif(text,type){
+  const el=document.createElement('div');el.className='notif'+(type?' '+type:'');el.textContent=text;
+  document.getElementById('NOTIFS').appendChild(el);setTimeout(()=>el.remove(),3200);
+}
+
+/* ══════════════════════════════════════════
+   PANEL
+══════════════════════════════════════════ */
+function setTab(tab,btn){
+  GS.tab=tab;
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderPanel();
+}
+function cycleTab(){
+  const tabs=['know','quest','skill','world'],i=(tabs.indexOf(GS.tab)+1)%4;GS.tab=tabs[i];
+  document.querySelectorAll('.ptab').forEach((b,j)=>b.classList.toggle('on',j===i));renderPanel();
+}
+
+function renderPanel(){
+  const body=document.getElementById('PBODY');body.innerHTML='';
+  if(GS.tab==='know'){
+    const h=document.createElement('div');h.className='phead';h.textContent=`CONHECIMENTO (${GS.concepts.size}/${Object.keys(CONCEPTS).length})`;body.appendChild(h);
+    Object.entries(CONCEPTS).forEach(([id,c])=>{
+      const on=GS.concepts.has(id);
+      const card=document.createElement('div');card.className='ccard '+(on?'on':'locked');
+      card.innerHTML=on
+        ?`<div class="ch"><span class="ci">${c.icon}</span><span class="ct">${c.title}</span></div><div class="cb">${c.text}</div><span class="ctag tg-${c.tag}">${c.tag.toUpperCase()}</span>`
+        :`<div class="ch"><span class="ci">🔒</span><span class="ct" style="color:var(--tdim)">${c.title}</span></div><div class="cb" style="color:var(--tdim)">Fale com o NPC especialista para desbloquear.</div>`;
+      body.appendChild(card);
+    });
+  } else if(GS.tab==='quest'){
+    const done=QUESTS_DEF.filter(q=>GS.quests.has(q.id)).length;
+    const h=document.createElement('div');h.className='phead';h.textContent=`QUESTS (${done}/${QUESTS_DEF.length})`;body.appendChild(h);
+    QUESTS_DEF.forEach(q=>{
+      const d=GS.quests.has(q.id);
+      const card=document.createElement('div');card.className='qcard '+(d?'done':'');
+      card.innerHTML=`<div class="qt">${d?'✓ ':'○ '}${q.title}</div><div class="qd">${q.desc}</div><div class="qr">🎁 ${q.reward}</div>${d?'<span class="qok">✅</span>':''}`;
+      body.appendChild(card);
+    });
+  } else if(GS.tab==='skill'){
+    const sp=document.createElement('div');sp.className='spd';sp.textContent='⚡ SKILL POINTS: '+GS.sp;body.appendChild(sp);
+    const h=document.createElement('div');h.className='phead';h.textContent='HABILIDADES PASSIVAS';body.appendChild(h);
+    SKILLS_DEF.forEach(s=>{
+      const on=GS.skills.has(s.id);
+      const node=document.createElement('div');node.className='snode '+(on?'on':'');
+      node.innerHTML=`<div class="sico">${s.icon}</div><div><div class="snm">${s.name}</div><div class="sde">${s.desc}</div><div class="sco">${on?'✓ Aprendida':GS.sp>=s.cost?s.cost+' SP — clique para aprender':s.cost+' SP necessários'}</div></div>`;
+      if(!on&&GS.sp>=s.cost) node.onclick=()=>{GS.sp-=s.cost;GS.skills.add(s.id);notif('⚡ '+s.name+' aprendida!','unlock');renderPanel();};
+      body.appendChild(node);
+    });
+  } else if(GS.tab==='world'){
+    const h=document.createElement('div');h.className='phead';h.textContent='ZONAS DO MUNDO';body.appendChild(h);
+    ZONES.forEach(z=>{
+      const card=document.createElement('div');card.style.cssText='border:1px solid var(--border);padding:10px;margin-bottom:7px;cursor:pointer;transition:border-color .2s';
+      card.onmouseenter=()=>card.style.borderColor='var(--A)';card.onmouseleave=()=>card.style.borderColor='var(--border)';
+      const s=GS.zone===z.id?'★ AQUI':z.coming?'🔨 EM BREVE':z.unlocked?'✓ DESBLOQUEADA':'🔒 BLOQUEADA';
+      const sc=GS.zone===z.id?'var(--A2)':z.coming?'var(--A4)':z.unlocked?'var(--green)':'var(--tdim)';
+      card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="font-size:22px">${z.icon}</span><div><div style="font-family:'Press Start 2P',monospace;font-size:6px;color:var(--t);line-height:1.8">${z.name}</div><div style="font-family:'Press Start 2P',monospace;font-size:4px;color:${sc}">${s}</div></div></div><div style="font-family:'VT323',monospace;font-size:14px;color:var(--tdim)">${z.desc}${z.reqLvl?' · Req: Lv'+z.reqLvl:''}</div>`;
+      if(z.unlocked&&!z.coming) card.onclick=()=>travelTo(z.id);
+      body.appendChild(card);
+    });
+    const soon=document.createElement('div');
+    soon.style.cssText='margin-top:12px;padding:12px;background:rgba(255,209,102,.04);border:1px solid rgba(255,209,102,.15)';
+    soon.innerHTML=`<div style="font-family:'Press Start 2P',monospace;font-size:6px;color:var(--A4);margin-bottom:8px">🔨 EM DESENVOLVIMENTO</div><div style="font-family:'VT323',monospace;font-size:14px;color:var(--tdim);line-height:1.7">🏗️ Arquitetura & Design Patterns<br>🗄️ Modelagem de Dados & SQL<br>🔒 Segurança & DevSecOps<br>☁️ Cloud & Infraestrutura<br>🤖 Boas Práticas & Clean Code<br><br><span style="color:var(--A)">Compartilhe no LinkedIn</span> para ajudar mais devs! 🙌</div>`;
+    body.appendChild(soon);
+  }
+}
+
+/* ══════════════════════════════════════════
+   PARTICLES
+══════════════════════════════════════════ */
+const parts=[];
+function spawnPart(){
+  if(parts.length>40) return;
+  parts.push({x:Math.random()*GC.width,y:Math.random()*GC.height,vx:(Math.random()-.5)*.35,vy:-(Math.random()*.35+.08),life:1,decay:.003+Math.random()*.003,sz:Math.random()*1.4+.4,c:Math.random()>.55?'#5effc8':Math.random()>.5?'#9b59ff':'#fff'});
+}
+
+/* ══════════════════════════════════════════
+   MAIN LOOP
+══════════════════════════════════════════ */
+let lastT=0;
+function loop(ts){
+  const dt=Math.min(ts-lastT,50);lastT=ts;glowT+=dt*.06;
+  ctx.fillStyle=MAPS[GS.zone].bg;ctx.fillRect(0,0,GC.width,GC.height);
+  movePlayer();updateCam();
+  drawScene();
+  npcs.forEach(drawNPC);
+  drawPlayer();
+  if(Math.random()<.05) spawnPart();
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
+    if(p.life<=0||p.y<0){parts.splice(i,1);continue;}
+    ctx.globalAlpha=p.life*.45;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  drawMinimap();
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+function initGame(){
+  resizeCanvas();
+  window.addEventListener('resize',()=>{resizeCanvas();});
+  loadNPCs();updateHUD();renderPanel();
+  document.getElementById('HZONE').textContent='📍 '+MAPS.base.name;
+  requestAnimationFrame(loop);
+  setTimeout(()=>notif('Bem-vindo! Pressione E perto de um NPC para aprender',''),300);
+  setTimeout(()=>notif('💡 Comece com a Prof. Ada — fundamentos de ES!','unlock'),3800);
+  setTimeout(()=>notif('🗺️ Pressione M para ver o mapa do mundo',''),7200);
+}
+
+window.addEventListener('load',()=>goSlide(0));
+</script>
+</body>
+</html>
